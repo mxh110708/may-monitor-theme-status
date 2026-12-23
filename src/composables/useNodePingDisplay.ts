@@ -247,6 +247,13 @@ export function useNodePingDisplay(
     const bars = points.map((point, index): NodePingBar => {
       const start = Date.parse(point.time)
       const end = index + 1 < points.length ? Date.parse(points[index + 1]!.time) : Infinity
+      if (point.loss === null && point.latency === null) {
+        return {
+          key: `latency-${point.time}-${index}`,
+          className: 'bg-muted-foreground/15',
+          tooltip: `${formatDateTime(point.time, 'HH:mm:ss')} 暂无数据`,
+        }
+      }
       const ratings = pingStats.records.value
         .filter(record => isValidLatencySample(record) && Date.parse(record.time) >= start && Date.parse(record.time) < end)
         .map(record => getLatencyRating(record.value, appStore.networkLatencyRatingMode, geographicPaths.value.get(record.task_id) ?? null))
