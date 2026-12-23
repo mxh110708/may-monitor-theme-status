@@ -1,6 +1,6 @@
 # May Status 安装、外观与维护
 
-基线：May Status 2.2.2-may.17 + May Monitor 0.1.0 + Deploy 0.9.38。先核对真实安装版本；源码主分支、构建 ZIP 和生产已应用的锁修订是不同状态。
+基线：May Status 2.2.2-may.18 + May Monitor 0.1.1 + Manager 1.0.0。先核对真实安装版本；源码主分支、构建 ZIP 和生产已应用的锁修订是不同状态。
 
 ## 安装前
 

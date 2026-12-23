@@ -4,7 +4,7 @@ A public status theme for May Monitor, displaying node summaries, host history a
 
 [简体中文](README.md) · [Releases](https://github.com/mxh110708/may-monitor-theme-status/releases/latest) · [User guide](docs/USER-GUIDE.en.md) · [Documentation](docs/README.md)
 
-The baseline is **2.2.2-may.17**, paired with May Monitor **0.1.0** and its RPC2/status/`ping.loss` contracts. Administration, setup and recovery keep using the embedded May Monitor Web UI. General compatibility with old Komari releases is not promised.
+The baseline is **2.2.2-may.18**, paired with May Monitor **0.1.1** and its RPC2/status/`ping.loss` contracts. Administration, setup and recovery keep using the embedded May Monitor Web UI. General compatibility with old Komari releases is not promised.
 
 ## Features and data
 

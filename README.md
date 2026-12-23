@@ -6,7 +6,7 @@
 
 ## 版本与配套
 
-当前文档基线为 **2.2.2-may.17**，对应 May Monitor **0.1.0** 的 RPC2、状态及 `ping.loss` 合同。主题、Server 和内置 Web 的版本独立；旧 Komari 的全部版本不在当前新增适配范围。
+当前文档基线为 **2.2.2-may.18**，对应 May Monitor **0.1.1** 的 RPC2、状态及 `ping.loss` 合同。主题、Server 和内置 Web 的版本独立；旧 Komari 的全部版本不在当前新增适配范围。
 
 May Status 只接管公开展示。管理、初始化和恢复继续由 [May Monitor Web](https://github.com/mxh110708/may-monitor-web) 提供。普通使用无需安装开发工具；维护者通过固定 ZIP、SHA-256 和主题锁启用代码，不开启通用主题市场或任意脚本扩展。
 
