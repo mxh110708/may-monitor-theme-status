@@ -1,4 +1,4 @@
-import type { Client, NodeStatus } from '@/utils/rpc'
+import type { Client, NodeStatus, TrafficPeriod } from '@/utils/rpc'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { parseNodeGroups } from '@/utils/groupHelper'
@@ -56,6 +56,7 @@ export interface NodeData {
   disk: number
   net_in: number
   net_out: number
+  traffic_period?: TrafficPeriod
   net_total_up: number
   net_total_down: number
   process: number
@@ -82,6 +83,7 @@ interface StatusData {
   disk: number
   net_in: number
   net_out: number
+  traffic_period?: TrafficPeriod
   net_total_up: number
   net_total_down: number
   process: number
@@ -229,10 +231,10 @@ const useNodesStore = defineStore('nodes', () => {
       node.net_in = status.net_in
     if (node.net_out !== status.net_out)
       node.net_out = status.net_out
-    if (node.net_total_up !== status.net_total_up)
-      node.net_total_up = status.net_total_up
-    if (node.net_total_down !== status.net_total_down)
-      node.net_total_down = status.net_total_down
+    const period = status.traffic_period
+    node.traffic_period = period
+    node.net_total_up = period?.up ?? status.net_total_up
+    node.net_total_down = period?.down ?? status.net_total_down
     if (node.process !== status.process)
       node.process = status.process
     if (node.connections !== status.connections)

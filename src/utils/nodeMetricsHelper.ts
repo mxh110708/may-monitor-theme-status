@@ -23,7 +23,9 @@ export function hasTrafficLimit(node: Pick<NodeData, 'traffic_limit'>): boolean 
   return (node.traffic_limit || 0) > 0
 }
 
-export function getTrafficUsed(node: Pick<NodeData, 'net_total_up' | 'net_total_down' | 'traffic_limit_type'>): number {
+export function getTrafficUsed(node: Pick<NodeData, 'net_total_up' | 'net_total_down' | 'traffic_limit_type' | 'traffic_period'>): number {
+  if (node.traffic_period)
+    return node.traffic_period.used
   const { net_total_up = 0, net_total_down = 0, traffic_limit_type } = node
 
   switch (traffic_limit_type) {
@@ -36,7 +38,7 @@ export function getTrafficUsed(node: Pick<NodeData, 'net_total_up' | 'net_total_
   }
 }
 
-export function getTrafficUsedPercentage(node: Pick<NodeData, 'traffic_limit' | 'net_total_up' | 'net_total_down' | 'traffic_limit_type'>): number {
+export function getTrafficUsedPercentage(node: Pick<NodeData, 'traffic_limit' | 'net_total_up' | 'net_total_down' | 'traffic_limit_type' | 'traffic_period'>): number {
   if (!hasTrafficLimit(node))
     return 0
 
@@ -157,4 +159,18 @@ function clampPercentage(value: number): number {
     return 0
 
   return Math.min(Math.max(value, 0), 100)
+}
+
+export function trafficText(bytes: number): string {
+  if (bytes < 1000)
+    return `${String(bytes)} B`
+  const power = Math.min(5, Math.floor(Math.log10(bytes) / 3))
+  return `${(bytes / 1000 ** power).toFixed(2)} ${['B', 'KB', 'MB', 'GB', 'TB', 'PB'][power]}`
+}
+
+export function periodLabel(node: Pick<NodeData, 'traffic_period'>): string {
+  const p = node.traffic_period
+  if (!p)
+    return '流量'
+  return p.calibrated ? '本期 · 已校准' : p.partial ? '本期 · 部分记录' : '本期流量'
 }

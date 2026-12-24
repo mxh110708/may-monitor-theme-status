@@ -133,7 +133,17 @@ export interface NodeStatusPing {
 }
 
 /** 节点状态 */
+export interface TrafficPeriod {
+  up: number
+  down: number
+  used: number
+  partial: boolean
+  calibrated: boolean
+  next: string
+}
+
 export interface NodeStatus {
+  traffic_period?: TrafficPeriod
   client: string
   time: string
   cpu: number

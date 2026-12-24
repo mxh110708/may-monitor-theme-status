@@ -9,7 +9,7 @@ import { DataTooltip } from '@/components/ui/data-tooltip'
 import { ProgressThin } from '@/components/ui/progress-thin'
 import { useAppStore } from '@/stores/app'
 import { formatBytesPerSecondWithConfig, formatBytesWithConfig, formatDateTime, formatUptimeWithFormat, getStatus } from '@/utils/helper'
-import { getRealtimeTotalSpeed, getTrafficUsed, getTrafficUsedPercentage, hasTrafficLimit, nodeStatusLabel } from '@/utils/nodeMetricsHelper'
+import { getRealtimeTotalSpeed, getTrafficUsed, getTrafficUsedPercentage, hasTrafficLimit, nodeStatusLabel, periodLabel, trafficText } from '@/utils/nodeMetricsHelper'
 import { getOSImage, getOSName } from '@/utils/osImageHelper'
 import { getRegionCode, getRegionDisplayName } from '@/utils/regionHelper'
 import { formatPriceWithCycle, getDaysUntilExpired, getExpireStatus, parseTags } from '@/utils/tagHelper'
@@ -333,15 +333,16 @@ function getCustomTags(node: NodeData): Array<string> {
                   <div class="space-y-1 w-full">
                     <div class="text-[10px] text-muted-foreground truncate">
                       <span class="inline group-hover:hidden">
-                        {{ getTrafficUsedPercentage(node).toFixed(1) }}%
+                        {{ periodLabel(node) }} {{ getTrafficUsedPercentage(node).toFixed(1) }}%
                       </span>
                       <span class="hidden group-hover:inline">
-                        {{ formatBytes(getTrafficUsed(node)) }} /
-                        <template v-if="hasTrafficLimit(node)">{{ formatBytes(node.traffic_limit) }}</template>
+                        {{ trafficText(getTrafficUsed(node)) }} /
+                        <template v-if="hasTrafficLimit(node)">{{ trafficText(node.traffic_limit) }}</template>
                         <template v-else>∞</template>
                       </span>
                     </div>
                     <TrafficProgress
+                      :period-used="node.traffic_period?.used"
                       :upload="node.net_total_up ?? 0" :download="node.net_total_down ?? 0"
                       :traffic-limit="node.traffic_limit" :traffic-limit-type="(node.traffic_limit_type || 'sum')"
                       height="4px"
@@ -350,11 +351,11 @@ function getCustomTags(node: NodeData): Array<string> {
                   <template #content>
                     <span class="flex flex-row gap-0.5 items-center whitespace-nowrap">
                       <Icon icon="tabler:chevron-up" width="12" height="12" />
-                      {{ formatBytes(node.net_total_up ?? 0) }}
+                      {{ trafficText(node.net_total_up ?? 0) }}
                     </span>
                     <span class="flex flex-row gap-0.5 items-center whitespace-nowrap">
                       <Icon icon="tabler:chevron-down" width="12" height="12" />
-                      {{ formatBytes(node.net_total_down ?? 0) }}
+                      {{ trafficText(node.net_total_down ?? 0) }}
                     </span>
                   </template>
                 </DataTooltip>

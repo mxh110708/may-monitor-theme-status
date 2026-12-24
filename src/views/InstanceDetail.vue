@@ -17,7 +17,7 @@ import * as financeHelper from '@/utils/financeHelper'
 import { formatBytesPerSecondWithConfig, formatBytesWithConfig, formatUptimeWithFormat } from '@/utils/helper'
 import { lookupIpGeo } from '@/utils/ipGeoHelper'
 import { getMonitorLoadRecords } from '@/utils/monitorData'
-import { nodeStatusLabel } from '@/utils/nodeMetricsHelper'
+import { getTrafficUsed, nodeStatusLabel, periodLabel, trafficText } from '@/utils/nodeMetricsHelper'
 import { getOSImage, getOSName } from '@/utils/osImageHelper'
 import { resolveProviderInfo } from '@/utils/providerInfo'
 import { getRegionCode, getRegionDisplayName } from '@/utils/regionHelper'
@@ -382,20 +382,7 @@ const storageInfo = computed<InfoItem[]>(() => [
   { label: '硬盘', value: formatBytes(data.value?.disk_total ?? 0), icon: 'icon-park-outline:hard-disk' },
 ])
 
-const trafficUsed = computed(() => {
-  const node = data.value
-  if (!node)
-    return 0
-  const { net_total_up = 0, net_total_down = 0, traffic_limit_type } = node
-  switch (traffic_limit_type) {
-    case 'up': return net_total_up
-    case 'down': return net_total_down
-    case 'min': return Math.min(net_total_up, net_total_down)
-    case 'max': return Math.max(net_total_up, net_total_down)
-    case 'sum':
-    default: return net_total_up + net_total_down
-  }
-})
+const trafficUsed = computed(() => data.value ? getTrafficUsed(data.value) : 0)
 
 const hasTrafficLimit = computed(() => (data.value?.traffic_limit ?? 0) > 0)
 
@@ -409,7 +396,7 @@ const trafficUsedPercentage = computed(() => {
 const trafficUsageText = computed(() => {
   if (!hasTrafficLimit.value)
     return '无限流量'
-  return `${formatBytes(trafficUsed.value)} / ${formatBytes(data.value?.traffic_limit ?? 0)}`
+  return `${trafficText(trafficUsed.value)} / ${trafficText(data.value?.traffic_limit ?? 0)}`
 })
 
 const trafficProgressStyle = computed(() => ({
@@ -606,7 +593,7 @@ const trafficProgressClass = computed(() => {
               <div class="relative flex flex-col gap-1.5">
                 <div class="flex gap-1 items-center text-muted-foreground">
                   <Icon icon="icon-park-outline:transfer-data" :width="14" :height="14" />
-                  <span class="text-xs sm:text-sm">总流量</span>
+                  <span class="text-xs sm:text-sm">{{ data ? periodLabel(data) : '流量' }}</span>
                   <Badge
                     v-for="proto in ipSupport" :key="proto" variant="outline"
                     class="!text-[10px] rounded text-emerald-600 border-emerald-600/25 px-1 py-0 leading-none"
@@ -615,10 +602,14 @@ const trafficProgressClass = computed(() => {
                   </Badge>
                   <div class="flex-1" />
                   <span class="hidden sm:block text-[11px] font-medium text-foreground/70">
-                    {{ formatBytes(data?.net_total_up ?? 0) }} / {{ formatBytes(data?.net_total_down ?? 0) }}
+                    {{ trafficText(data?.net_total_up ?? 0) }} / {{ trafficText(data?.net_total_down ?? 0) }}
                   </span>
                 </div>
                 <span class="text-xs sm:text-sm break-all">{{ trafficUsageText }}</span>
+                <span v-if="data?.traffic_period" class="text-xs text-muted-foreground">
+                  下次重置 {{ new Date(data.traffic_period.next).toLocaleString() }}
+                  <template v-if="data.traffic_period.partial"> · 上下行仅含留存记录</template>
+                </span>
                 <span v-if="hasPeak" class="text-[10px] text-muted-foreground/80 flex items-center gap-2 leading-none">
                   <span>近一天峰值</span>
                   <span class="text-green-600 flex items-center gap-0.5">

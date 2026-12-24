@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { formatBytes } from '@/utils/helper'
 
 export interface TrafficProgressProps {
+  periodUsed?: number
   upload: number
   download: number
   trafficLimit: number
@@ -25,6 +26,8 @@ const props = withDefaults(defineProps<TrafficProgressProps>(), {
 const showProgress = computed(() => props.trafficLimit > 0)
 
 const usedTraffic = computed(() => {
+  if (props.periodUsed != null)
+    return props.periodUsed
   const { upload, download, trafficLimitType } = props
   switch (trafficLimitType) {
     case 'up': return upload
@@ -54,7 +57,7 @@ const downloadPercentage = computed(() => {
   return Math.min((props.download / props.trafficLimit) * 100, 100)
 })
 
-const isDualColorMode = computed(() => props.trafficLimitType === 'sum')
+const isDualColorMode = computed(() => props.periodUsed == null && props.trafficLimitType === 'sum')
 
 const progressHeight = computed(() => {
   if (props.height === undefined)

@@ -1,6 +1,6 @@
 # May Status 文档
 
-基线：主题 2.2.2-may.18 + May Monitor 0.1.1。中文为主，[English overview](../README.en.md) 与 [English guide](USER-GUIDE.en.md) 提供英文说明。
+基线：主题 2.2.2-may.19 + May Monitor 0.1.2。中文为主，[English overview](../README.en.md) 与 [English guide](USER-GUIDE.en.md) 提供英文说明。
 
 ## 当前教程
 

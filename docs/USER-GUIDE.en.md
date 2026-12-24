@@ -1,6 +1,6 @@
 # Installation and appearance
 
-Baseline: May Status 2.2.2-may.18, May Monitor 0.1.1 and Manager 1.0.1. A source checkout, a built ZIP and an active production lock are different states.
+Baseline: May Status 2.2.2-may.19, May Monitor 0.1.2 and Manager 1.0.1. A source checkout, a built ZIP and an active production lock are different states.
 
 ## Stage and activate
 

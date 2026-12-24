@@ -22,6 +22,7 @@ import {
   isExpiringNode,
   isHighLoadNode,
   isTrafficWarningNode,
+  trafficText,
 } from '@/utils/nodeMetricsHelper'
 
 interface GeneralMetricCard {
@@ -232,9 +233,11 @@ const totalTraffic = computed(() => {
   return { up, down }
 })
 
-const formattedTrafficUp = computed(() => formatBytesSplit(totalTraffic.value.up, appStore.byteDecimals))
-const formattedTrafficDown = computed(() => formatBytesSplit(totalTraffic.value.down, appStore.byteDecimals))
-const totalTrafficTooltip = computed(() => formatBytesSplit(totalTraffic.value.up + totalTraffic.value.down, appStore.byteDecimals))
+const totalTrafficTooltip = computed(() => {
+  const used = summaryNodes.value.reduce((sum, node) => sum + (node.traffic_period?.used ?? ((node.net_total_up || 0) + (node.net_total_down || 0))), 0)
+  const [value = '0', unit = 'B'] = trafficText(used).split(' ')
+  return { value, unit }
+})
 
 const formattedSpeedUp = computed(() => formatBytesPerSecondSplit(totalSpeed.value.up, appStore.byteDecimals))
 const formattedSpeedDown = computed(() => formatBytesPerSecondSplit(totalSpeed.value.down, appStore.byteDecimals))
@@ -389,11 +392,11 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'totalTraffic':
       return {
         key: 'totalTraffic',
-        label: '累计流量',
+        label: summaryNodes.value.some(node => node.traffic_period) ? '各节点已用' : '累计流量',
         icon: 'tabler:download',
         value: totalTrafficTooltip.value.value,
         unit: totalTrafficTooltip.value.unit,
-        tooltip: `↑ ${formattedTrafficUp.value.value} ${formattedTrafficUp.value.unit}\n↓ ${formattedTrafficDown.value.value} ${formattedTrafficDown.value.unit}`,
+        tooltip: `实测 ↑ ${trafficText(totalTraffic.value.up)}\n实测 ↓ ${trafficText(totalTraffic.value.down)}`,
       }
     case 'uploadSpeed':
       return {
