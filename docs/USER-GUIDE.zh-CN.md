@@ -1,6 +1,6 @@
 # May Status 安装、外观与维护
 
-基线：May Status 2.2.2-may.18 + May Monitor 0.1.1 + Manager 1.0.0。先核对真实安装版本；源码主分支、构建 ZIP 和生产已应用的锁修订是不同状态。
+基线：May Status 2.2.2-may.18 + May Monitor 0.1.1 + Manager 1.0.1。先核对真实安装版本；源码主分支、构建 ZIP 和生产已应用的锁修订是不同状态。
 
 ## 安装前
 
@@ -18,7 +18,7 @@ sudo bash scripts/install-may-theme-update.sh '<THEME_PACKAGE.zip>' '<PACKAGE_SH
 
 脚本需要 Python 3，先检查完整归档，拒绝路径穿越、重复项、符号链接、非静态成员及超限包。成功后在 `/usr/local/share/may-monitor/themes/<lock-sha256>/` 生成不可覆盖修订，输出主题锁摘要。这里只暂存，不自动停止／重启服务，不修改数据库和 DNS。
 
-在 Deploy 选定已经核对 SSH、HTTPS、安装 UUID 的 Server，进入「应用已审查的静态主题」，填入锁摘要并审阅。应用先核对各文件、root 归属和写权限，再做一致性快照、切换并重启选定 Server。不要直接修改数据库或内嵌后台压缩 JS 来达到相同效果。
+在 Manager 选定已经核对 SSH、HTTPS、安装 UUID 的 Server，进入「应用已审查的静态主题」，填入锁摘要并审阅。应用先核对各文件、root 归属和写权限，再做一致性快照、切换并重启选定 Server。不要直接修改数据库或内嵌后台压缩 JS 来达到相同效果。
 
 启用后分别验证公开首页、节点详情、实际历史、鉴权失败、无样本、报告过期和管理入口。静态 JS／CSS 检查内容和 MIME；缺失文件返回 404，HTML 200 不能算加载成功。
 
@@ -54,7 +54,7 @@ sudo bash scripts/install-may-theme-update.sh '<THEME_PACKAGE.zip>' '<PACKAGE_SH
 
 ## 更新与恢复
 
-新代码必须使用新发行版本和新锁，不能原地替换已锁静态目录。先记录当前锁和设置，暂存新资源，再经 Deploy 同组件切换。升级 Server 保留已选择主题，但仍需验证接口合同和新静态资源。
+新代码必须使用新发行版本和新锁，不能原地替换已锁静态目录。先记录当前锁和设置，暂存新资源，再经 Manager 同组件切换。升级 Server 保留已选择主题，但仍需验证接口合同和新静态资源。
 
 「恢复内置界面」移除受管主题选择并重启 Server，不删除节点、历史、只读授权、外观设置和旧修订资源。恢复点仍引用的锁目录不能清除；恢复时必须存在同一组已核验资源。
 

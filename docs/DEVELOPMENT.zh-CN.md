@@ -4,10 +4,12 @@
 
 ```bash
 bun install --frozen-lockfile
-bun run dev
+bun run dev --host 127.0.0.1
 ```
 
-开发服务仅为主题前端，不会安装 May Server、创建节点或补造探测。使用自己的隔离后端和测试数据，不能默认指向生产管理会话。
+Vite 配置默认监听所有网卡，示例显式限制在本机。开发服务仅为主题前端，不会安装 May Server、创建节点或补造探测。使用自己的隔离后端和测试数据，不能默认指向生产管理会话。
+
+数据访问见 [RPC2 与图表适配](../src/utils/rpc.md)。只读请求使用实际 Server 支持的方法，缺失指标保留为空。
 
 ## 验证
 

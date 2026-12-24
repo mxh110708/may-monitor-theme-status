@@ -4,27 +4,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A Komari Monitor theme called **Komari Emerald**, built with Vue 3 + Vite. The release artifact is a zip Komari can import, **not** a generic deployed web app. [komari-theme.json](komari-theme.json) is release input, not optional metadata.
+[May Status](README.en.md) is a Vue 3 and Vite public theme for May Monitor, derived from Komari Emerald. The release is a reviewed static ZIP. [komari-theme.json](komari-theme.json) defines the settings and stable theme identity.
 
 ## Commands
 
-Use `bun` (the `engines` field pins bun >= 1.2 + Node 20.19/22.12+; `packageManager` is `bun`). Run from repo root.
+Use Bun 1.3.14 from [package.json](package.json). Run from the repository root.
 
 ```bash
-bun run dev       # Vite dev server, proxies /api to https://tz.osid.cn
+bun run dev       # Vite dev server, configured to bind all interfaces
 bun run build     # type-check (vue-tsc --build) + vite build + zip packaging
 bun run preview   # preview production build
 bun run lint      # eslint --fix --cache
 ```
 
-There is **no test suite**. Do not invent `bun test` / Vitest commands. CI ([.github/workflows/build-ci.yml](.github/workflows/build-ci.yml)) only runs `bun install --frozen-lockfile && bun run build` and uploads `komari-theme-emerald-build*.zip`.
+[Build CI](.github/workflows/build-ci.yml) installs locked dependencies, runs ESLint without rewriting files, executes `bun run test:package`, builds the theme and uploads the ZIP. The package tests cover packaging failures. See [development](docs/DEVELOPMENT.zh-CN.md) for the validation scope.
 
 ## Build & release contract
 
 `bun run build` must preserve the Komari packaging flow defined by the `komariThemeZip` plugin in [vite.config.ts](vite.config.ts). After a successful build, the repo root must contain:
 
 - `dist/`
-- `komari-theme-emerald-build-<short-sha>.zip` (commit hash from `git rev-parse --short HEAD`)
+- `may-monitor-theme-status-build-<short-sha>.zip` (commit hash from `git rev-parse --short HEAD`)
 
 Zip layout — **do not change names**:
 
@@ -36,7 +36,7 @@ dist/               (Vite output)
 
 Vite injects two build-time constants via `define`: `__BUILD_VERSION__` (from `package.json`) and `__BUILD_GIT_HASH__`. Both are declared in [src/types/global.d.ts](src/types/global.d.ts) and may be referenced as globals in source.
 
-Manual chunks are configured in [vite.config.ts](vite.config.ts): `vue-vendor`, `echarts`, `reka-ui`, `vueuse`. Keep them aligned with actual usage when adding/removing large deps.
+Manual chunks are configured in [vite.config.ts](vite.config.ts): `vue-vendor`, `echarts`, `globe`, `reka-ui`, `vueuse`. Keep them aligned with actual usage when adding/removing large deps.
 
 ## UI stack (current — there is **no Naive UI** here)
 
@@ -46,7 +46,7 @@ Manual chunks are configured in [vite.config.ts](vite.config.ts): `vue-vendor`, 
 - **Toasts**: `vue-sonner` `<Toaster>` mounted in [src/App.vue](src/App.vue); exposed app-wide as `window.$message` via [src/utils/message.ts](src/utils/message.ts).
 - **Globals**: only `window.$message` exists. There is **no** `$dialog`, `$notification`, `$loadingBar`, or `$modal`.
 - **Icons**: `@iconify/vue` (`<Icon icon="..." />`, lazy CDN fetch — see [src/utils/iconify.ts](src/utils/iconify.ts)). Lucide icons are available via the `lucide:` prefix (e.g. `lucide:x`). **Do not** reintroduce `lucide-vue-next` or any other icon-as-component package.
-- **Other**: `cobe` powers the 3D globe in `NodeEarthGlobe`; `echarts` + `vue-echarts` for charts.
+- **Other**: `cobe` and `globe.gl` provide globe renderers in `NodeEarthGlobe`; `echarts` + `vue-echarts` for charts.
 
 ## Architecture
 
@@ -58,7 +58,7 @@ Manual chunks are configured in [vite.config.ts](vite.config.ts): `vue-vendor`, 
 
 ### State (Pinia setup stores)
 
-- [src/stores/app.ts](src/stores/app.ts) — public settings, theme-derived config, login state, layout flags, formatting prefs, theme mode. `publicSettings.theme_settings` comes from Komari and **must** be parsed defensively (`typeof` checks, guarded `JSON.parse`, valid-value filtering, defaults). The schema is declared in [komari-theme.json](komari-theme.json) under `configuration.data`.
+- [src/stores/app.ts](src/stores/app.ts) — public settings, theme-derived config, login state, layout flags, formatting prefs, theme mode. `publicSettings.theme_settings` comes from May Monitor and **must** be parsed defensively (`typeof` checks, guarded `JSON.parse`, valid-value filtering, defaults). The schema is declared in [komari-theme.json](komari-theme.json) under `configuration.data`.
 - [src/stores/nodes.ts](src/stores/nodes.ts) — normalized nodes, group derivation, WebSocket state, live updates.
 - Components/views should read from stores; do not maintain parallel state for the same domain.
 
@@ -92,13 +92,12 @@ Renaming, moving, or removing files under `public/images/` is a **code change**:
 
 ## Repo-grounded anti-patterns
 
-- Do not rename `komari-theme.json`, `docs/preview.png`, or the zip naming pattern `komari-theme-emerald-build-<sha>.zip`.
+- Do not rename `komari-theme.json`, `docs/preview.png`, or the zip naming pattern `may-monitor-theme-status-build-<sha>.zip`.
 - Do not embed ad-hoc parsing of `theme_settings` inside components — normalize once in `stores/app.ts`.
 - Do not reintroduce Naive UI, UnoCSS, or SCSS — the project has migrated to reka-ui + Tailwind v4. Compose `src/components/ui/*` instead of pulling in a new component library.
 - Do not reintroduce `lucide-vue-next` (or any other icon-as-component package). All icons go through `@iconify/vue`; lucide icons are available via the `lucide:` prefix.
-- Do not add matrix builds, release automation, or test stages to CI without a concrete need (see [.github/AGENTS.md](.github/AGENTS.md)).
+- Do not add matrix builds, release automation, or test stages to CI without a concrete need (see [build CI](.github/workflows/build-ci.yml)).
 - Do not duplicate AGENTS.md content here. The nearest `AGENTS.md` overrides this file for its subtree:
   - [AGENTS.md](AGENTS.md) — root build/packaging
   - [src/AGENTS.md](src/AGENTS.md) — app code rules
-  - [.github/AGENTS.md](.github/AGENTS.md) — CI and issue templates
-  - [public/images/AGENTS.md](public/images/AGENTS.md) — asset filename contract
+  - [Build and release](docs/DEVELOPMENT.zh-CN.md) — packaging and static resources

@@ -1,6 +1,6 @@
 # Installation and appearance
 
-Baseline: May Status 2.2.2-may.18, May Monitor 0.1.1 and Manager 1.0.0. A source checkout, a built ZIP and an active production lock are different states.
+Baseline: May Status 2.2.2-may.18, May Monitor 0.1.1 and Manager 1.0.1. A source checkout, a built ZIP and an active production lock are different states.
 
 ## Stage and activate
 
@@ -14,7 +14,7 @@ sudo bash scripts/install-may-theme-update.sh '<THEME_PACKAGE.zip>' '<PACKAGE_SH
 
 The Python 3 staging helper validates the archive and writes an immutable root-owned revision under `/usr/local/share/may-monitor/themes/<lock-sha256>/`. It reports the lock digest without restarting services or editing databases/DNS.
 
-4. In Deploy, select the verified Server and apply the reviewed static-theme lock. The lifecycle verifies all files, takes a snapshot and restarts only that Server.
+4. In Manager, select the verified Server and apply the reviewed static-theme lock. The lifecycle verifies all files, takes a snapshot and restarts only that Server.
 5. Verify public home/detail pages, real history, missing/stale/authentication states and the embedded administration route. A 200 HTML fallback does not prove that a JS/CSS asset loaded.
 
 Do not enable general extensions, upload arbitrary HTML or patch compressed administration JavaScript. Static theme code is trusted same-origin code, not a sandbox.

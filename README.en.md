@@ -20,7 +20,7 @@ Latency is not divided by two or normalized against a node's history. Geographic
 
 ## Install
 
-First verify a working May Monitor Server, real Agents and probe tasks. Review the fixed theme Release and checksum, stage it using this repository's script, then activate the resulting lock through Deploy's component-scoped maintenance. Do not enable arbitrary extensions or use a generic upstream marketplace workflow.
+First verify a working May Monitor Server, real Agents and probe tasks. Review the fixed theme Release and checksum, stage it using this repository's script, then activate the resulting lock through Manager's component-scoped maintenance. Do not enable arbitrary extensions or use a generic upstream marketplace workflow.
 
 The [English guide](docs/USER-GUIDE.en.md) and [Chinese manual](docs/USER-GUIDE.zh-CN.md) cover staging, appearance, validation and recovery. Settings changes do not install new code. Static theme JavaScript is trusted same-origin code, not a browser security sandbox.
 
